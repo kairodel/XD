@@ -1,0 +1,34 @@
+name: Organize XD files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  organize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mv_to() {
+            if [ -f "$1" ]; then
+              mkdir -p "$2"
+              git mv "$1" "$2/"
+            else
+              echo "missing: $1"
+            fi
+          }
+          for f in package.json vite.config.ts tsconfig.json index.html postcss.config.js tailwind.config.js; do mv_to "$f" apps/web; done
+          for f in manifest.webmanifest icon.svg; do mv_to "$f" apps/web/public; done
+          for f in vite-env.d.ts main.tsx App.tsx; do mv_to "$f" apps/web/src; done
+          mv_to index.css apps/web/src/styles
+          for f in AppShell.tsx Banner.tsx GlassCard.tsx; do mv_to "$f" apps/web/src/components; done
+          mv_to ChatsPage.tsx apps/web/src/features/chats
+          mv_to ExplorePage.tsx apps/web/src/features/explore
+          mv_to StatusPage.tsx apps/web/src/features/status
+          mv_to SettingsPage.tsx apps/web/src/features/settings
+          mv_to PROGRESS.md docs
+          git config user.name "xd-bot"
+          git config user.email "xd-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Organize XD files into folders"
+          git push
