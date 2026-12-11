@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validName(s) {
+      return s is string && s.size() >= 1 && s.size() <= 40;
+    }
+
+    function validBio(s) {
+      return s is string && s.size() <= 160;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'bio', 'photoURL', 'bannerURL', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'username', 'displayName', 'bio', 'createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
+        && validName(request.resource.data.displayName)
+        && validBio(request.resource.data.bio)
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
+
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'bio'])
+        && validName(request.resource.data.displayName)
+        && validBio(request.resource.data.bio);
+
+      allow delete: if isOwner(uid);
+    }
+
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Everything else is denied until a later stage adds rules for it.
+  }
+}
