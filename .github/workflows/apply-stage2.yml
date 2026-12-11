@@ -1,0 +1,19 @@
+name: Apply Stage 2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o xd-stage2.zip -d _tmp
+          cp -a _tmp/. .
+          rm -rf _tmp xd-stage2.zip
+          git config user.name "xd-bot"
+          git config user.email "xd-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply XD Stage 2"
+          git push
