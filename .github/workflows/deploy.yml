@@ -31,5 +31,5 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ s
-      
+    steps:
+      - uses: actions/deploy-pages@v4
