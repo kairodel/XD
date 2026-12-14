@@ -1,0 +1,12 @@
+{
+  "name": "XD",
+  "short_name": "XD",
+  "description": "XD — Your Next Obsession.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07030f",
+  "theme_color": "#07030f",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
